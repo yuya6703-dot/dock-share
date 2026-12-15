@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- 読み込むのはこのサイトの 3 ファイルだけ（外部のスクリプト・フォント・計測は使わない） -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <title>共有されたメモ</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="viewer.css" />
+    <script type="module" src="viewer.js"></script>
+  </head>
+  <body>
+    <main class="sheet" id="sheet" aria-live="polite">
+      <p class="status" id="status">読み込んでいます…</p>
+    </main>
+
+    <template id="note-template">
+      <header class="note-head">
+        <p class="from"><img src="icon.svg" alt="" width="18" height="18" /><span data-field="app"></span> から共有</p>
+        <h1 data-field="title"></h1>
+        <p class="meta" data-field="meta"></p>
+      </header>
+      <section class="paper">
+        <h2 data-field="body-label"></h2>
+        <pre class="body" data-field="body"></pre>
+        <p class="vars" data-field="variables"></p>
+      </section>
+      <section class="desc" data-field="desc-section">
+        <h2>説明</h2>
+        <p class="desc-text" data-field="description"></p>
+      </section>
+      <section class="more">
+        <h2>アプリで使う</h2>
+        <p class="hint" data-field="app-hint"></p>
+        <div class="row">
+          <a class="btn" data-field="open-app" href="#">アプリで取り込む</a>
+          <button type="button" class="btn" data-action="copy-code">共有コードをコピー</button>
+        </div>
+      </section>
+      <p class="privacy">中身はこのリンクの中だけにあり、どこのサーバーにも送られていません。</p>
+      <div class="bar">
+        <button type="button" class="btn btn-primary" data-action="copy-body"></button>
+        <button type="button" class="btn" data-action="copy-all">全部コピー</button>
+      </div>
+    </template>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "dock-share",
+  "private": true,
+  "description": "PromptDock Lite・Memo Dock の共有リンクを、スマホのブラウザで見るためのページ",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- 32px 以下（タスクトレイ・タイトルバー・小さいタスクバー）用に簡略化した版。
+       折り目と 2 行目を省き、線を太くして 16px でも吹き出しと > が読めるようにしている -->
+  <path d="M60 32H196Q240 32 240 76V164Q240 208 196 208H116L60 252L68 208H60Q16 208 16 164V76Q16 32 60 32Z" fill="#D99A00"/>
+  <path d="M60 20H196Q240 20 240 64V152Q240 196 196 196H116L60 240L68 196H60Q16 196 16 152V64Q16 20 60 20Z" fill="#FFCC00"/>
+  <path d="M56 70l44 38-44 38" fill="none" stroke="#1D1D1F" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M150 108h48" stroke="#1D1D1F" stroke-width="34" stroke-linecap="round"/>
+</svg>
