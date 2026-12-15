@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <!-- 読み込むのはこのサイトのファイルだけ（外部のスクリプト・フォント・計測は使わない） -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <!-- 読み込むのはこのサイトのファイルだけ（外部のスクリプト・フォント・計測は使わない）。通信は短いリンクの Gist を読む GitHub だけ -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com https://gist.githubusercontent.com; base-uri 'none'; form-action 'none'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
     <title>共有されたメモ</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="viewer.css" />
-    <script type="module" src="viewer.js?v=2"></script>
+    <script type="module" src="viewer.js?v=3"></script>
   </head>
   <body>
     <main class="sheet" id="sheet" aria-live="polite">
@@ -41,7 +41,7 @@
           <button type="button" class="btn" data-action="copy-code">共有コードをコピー</button>
         </div>
       </section>
-      <p class="privacy">中身はこのリンクの中だけにあり、どこのサーバーにも送られていません。</p>
+      <p class="privacy" data-field="privacy"></p>
       <div class="bar">
         <button type="button" class="btn btn-primary" data-action="copy-body"></button>
         <button type="button" class="btn" data-action="copy-all">全部コピー</button>

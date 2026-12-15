@@ -5,7 +5,7 @@
  * 中身は必ず textContent で入れる（誰でも作れるリンクなので、HTML として解釈させない）。
  * ========================================================================= */
 
-import { APPS, decodeShare } from './decode.js?v=2';
+import { APPS, openShare, shortIdFrom } from './decode.js?v=3';
 
 const sheet = document.getElementById('sheet');
 const toast = document.getElementById('toast');
@@ -74,6 +74,9 @@ function render(result) {
   field('app-hint').textContent = `${info.name} が入っている PC では「アプリで取り込む」で、手元に保存できます。開かないときは、共有コードをコピーしてアプリの「共有コードを取り込む」に貼り付けてください。`;
   // コードは decode.js で英数字・記号 3 種だけと確かめてある
   field('open-app').href = info.scheme + code;
+  field('privacy').textContent = result.short
+    ? '中身は共有した人の GitHub に、一覧に出ない Gist として置かれています。リンクを知っている人は誰でも読めます。'
+    : '中身はこのリンクの中だけにあり、どこのサーバーにも送られていません。';
 
   const copyBody = fragment.querySelector('[data-action="copy-body"]');
   copyBody.textContent = `${info.bodyLabel}をコピー`;
@@ -90,7 +93,8 @@ function render(result) {
 }
 
 async function show() {
-  const result = await decodeShare(location.hash);
+  if (shortIdFrom(location.hash)) showMessage('読み込んでいます…', 'GitHub から共有の中身を読み込んでいます。');
+  const result = await openShare(location.hash);
   if (result.ok) render(result);
   else if (!result.error) showMessage('共有されたメモを開くページです', 'PromptDock Lite・Memo Dock の「スマホでも開けるリンク」を開くと、ここに中身が出ます。');
   else showMessage('開けませんでした', result.error);
