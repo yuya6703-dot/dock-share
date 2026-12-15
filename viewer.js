@@ -5,7 +5,7 @@
  * 中身は必ず textContent で入れる（誰でも作れるリンクなので、HTML として解釈させない）。
  * ========================================================================= */
 
-import { APPS, decodeShare } from './decode.js';
+import { APPS, decodeShare } from './decode.js?v=2';
 
 const sheet = document.getElementById('sheet');
 const toast = document.getElementById('toast');

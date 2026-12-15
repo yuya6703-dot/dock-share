@@ -40,6 +40,33 @@ test('リンク全体・# 付き・前後の空白や改行が混ざっても、
   assert.equal(codeFromHash(''), '');
 });
 
+test('ブラウザに DecompressionStream がなくても読める（iPhone の Safari・LINE の中のブラウザ）', async () => {
+  const saved = globalThis.DecompressionStream;
+  delete globalThis.DecompressionStream;
+  try {
+    const result = await decodeShare(`#${fixtures.promptdock}`);
+    assert.equal(result.ok, true, result.error);
+    assert.equal(result.note.title, '翻訳（サンプル）😀');
+  } finally {
+    globalThis.DecompressionStream = saved;
+  }
+});
+
+test('LINE などがリンクの後ろに付けた文字（?… や記号・空白）は無視して読む', async () => {
+  for (const tail of ['?openExternalBrowser=1', '&utm_source=line', '%20', ')', '　']) {
+    const result = await decodeShare(`${LINK}${fixtures.memodock}${tail}`);
+    assert.equal(result.ok, true, `後ろに ${tail}: ${result.error}`);
+    assert.equal(result.code, fixtures.memodock);
+  }
+});
+
+test('途中で切れたリンクは、届いた文字数を添えて「壊れています」と伝える', async () => {
+  const cut = fixtures.memodock.slice(0, 60);
+  const result = await decodeShare(`#${cut}`);
+  assert.equal(result.ok, false);
+  assert.match(result.error, /壊れています（届いたのは 60 文字/);
+});
+
 test('空のリンクは「エラーなし」で返す（ページの説明を出す）', async () => {
   assert.deepEqual(await decodeShare(''), { ok: false, error: '' });
   assert.deepEqual(await decodeShare('#'), { ok: false, error: '' });

@@ -29,6 +29,7 @@ PromptDock Lite（プロンプト）と Memo Dock（メモ）の「スマホで�
 | --- | --- |
 | `index.html` | 画面の骨組み |
 | `decode.js` | 共有コードを読む（各アプリの `src/core/share.ts` と同じ形式） |
+| `inflate.js` | 圧縮を戻す（DEFLATE）。ブラウザの `DecompressionStream` は iPhone の Safari で使えないことがあるので、ここで行う |
 | `viewer.js` | 画面に出す・コピーする |
 | `viewer.css` | 見た目（アプリと同じ配色。ダークモード対応） |
 | `tests/` | `npm test`。各アプリの共有コードの作り方で作ったサンプルで確かめる |

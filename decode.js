@@ -10,9 +10,12 @@
  *   - 形（文字列か）を確かめ、知らない項目は使わない。画面には文字としてだけ出す（HTML として解釈しない）
  * ========================================================================= */
 
+import { InflateError, inflateRaw } from './inflate.js?v=2';
+
 export const MAX_CODE_CHARS = 1_000_000;
 export const MAX_JSON_BYTES = 1024 * 1024;
-const CODE_PATTERN = /^(pd1|md1)\.([A-Za-z0-9_-]+)$/;
+/** # の後ろから、共有コードの部分だけを探す（LINE などが後ろに ?… や記号を付けても読めるように） */
+const CODE_PATTERN = /(pd1|md1)\.([A-Za-z0-9_-]+)/;
 
 export const APPS = Object.freeze({
   pd1: Object.freeze({ name: 'PromptDock Lite', scheme: 'promptdock://import/', bodyLabel: 'プロンプト' }),
@@ -39,39 +42,14 @@ function fromBase64Url(text) {
   return Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
 }
 
-/** 展開しながら読む。上限を超えたら途中でやめる */
-async function inflate(bytes) {
-  let stream;
+/** 展開する（ブラウザの DecompressionStream は Safari で使えないことがあるので、inflate.js で行う） */
+function inflate(bytes, received) {
   try {
-    stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  } catch {
-    throw new Error('このブラウザでは開けません。ブラウザを新しい版にしてから開いてください');
+    return inflateRaw(bytes, MAX_JSON_BYTES);
+  } catch (error) {
+    if (error instanceof InflateError && error.reason === 'too-large') throw new Error('共有リンクの中身が大きすぎます');
+    throw new Error(`共有リンクが壊れています（届いたのは ${received.toLocaleString()} 文字。途中で切れていないか確かめてください）`);
   }
-  const reader = stream.getReader();
-  const chunks = [];
-  let total = 0;
-  for (;;) {
-    let step;
-    try {
-      step = await reader.read();
-    } catch {
-      throw new Error('共有リンクが壊れています（途中で切れていないか確かめてください）');
-    }
-    if (step.done) break;
-    total += step.value.byteLength;
-    if (total > MAX_JSON_BYTES) {
-      await reader.cancel();
-      throw new Error('共有リンクの中身が大きすぎます');
-    }
-    chunks.push(step.value);
-  }
-  const out = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return out;
 }
 
 const text = (value) => (typeof value === 'string' ? value : '');
@@ -97,14 +75,14 @@ function fromMemoDock(data) {
  * 失敗: { ok: false, error }（画面にそのまま出せる日本語）
  */
 export async function decodeShare(input) {
-  const code = codeFromHash(input);
-  if (!code) return { ok: false, error: '' };
-  if (code.length > MAX_CODE_CHARS) return { ok: false, error: '共有リンクが長すぎます' };
-  const match = CODE_PATTERN.exec(code);
+  const fragment = codeFromHash(input);
+  if (!fragment) return { ok: false, error: '' };
+  if (fragment.length > MAX_CODE_CHARS) return { ok: false, error: '共有リンクが長すぎます' };
+  const match = CODE_PATTERN.exec(fragment);
   if (!match) return { ok: false, error: 'PromptDock Lite・Memo Dock の共有リンクではありません（途中で切れていないか確かめてください）' };
-  const [, app, payload] = match;
+  const [code, app, payload] = match;
   try {
-    const json = await inflate(fromBase64Url(payload));
+    const json = inflate(fromBase64Url(payload), code.length);
     let data;
     try {
       data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(json));
